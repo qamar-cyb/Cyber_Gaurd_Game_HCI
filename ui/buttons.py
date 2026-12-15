@@ -1,10 +1,16 @@
 
-# ui/buttons.py
-
 import pygame
 
-from settings import COLORS
 from ui.theme import get_font
+
+
+# CYBERGUARD palette
+WHITE = (238, 238, 238)
+GRAPHITE = (77, 72, 71)
+DARK = (32, 27, 26)
+RED = (223, 6, 6)
+CRIMSON = (122, 8, 9)
+MUTED = (145, 137, 134)
 
 
 class Button:
@@ -24,9 +30,16 @@ class Button:
         self.enabled = enabled
 
         self.hovered = False
+        self.pressed = False
+
         self.animation = 0.0
+        self.press_animation = 0.0
 
         self.font = get_font(19, bold=True)
+
+    # ------------------------------------------
+    # INPUT
+    # ------------------------------------------
 
     def handle_event(self, event):
 
@@ -35,9 +48,7 @@ class Button:
 
         if event.type == pygame.MOUSEMOTION:
 
-            self.hovered = self.rect.collidepoint(
-                event.pos
-            )
+            self.hovered = self.rect.collidepoint(event.pos)
 
         elif event.type == pygame.MOUSEBUTTONDOWN:
 
@@ -45,89 +56,126 @@ class Button:
 
                 if self.rect.collidepoint(event.pos):
 
+                    self.pressed = True
+                    self.press_animation = 1.0
+
+        elif event.type == pygame.MOUSEBUTTONUP:
+
+            if event.button == 1:
+
+                was_pressed = self.pressed
+                self.pressed = False
+
+                if was_pressed and self.rect.collidepoint(event.pos):
+
                     if self.callback:
                         self.callback()
 
+    # ------------------------------------------
+    # ANIMATION
+    # ------------------------------------------
+
     def update(self, dt):
 
-        target = 1.0 if self.hovered and self.enabled else 0.0
+        dt = max(0.0, min(float(dt), 0.05))
 
-        speed = min(1.0, dt * 9)
+        self.hovered = (
+            self.enabled
+            and self.rect.collidepoint(pygame.mouse.get_pos())
+        )
+
+        target = 1.0 if self.hovered else 0.0
 
         self.animation += (
             target - self.animation
-        ) * speed
+        ) * min(1.0, dt * 10)
+
+        self.press_animation = max(
+            0.0,
+            self.press_animation - dt * 5
+        )
+
+    # ------------------------------------------
+    # DRAW
+    # ------------------------------------------
 
     def draw(self, screen):
 
-        rect = self.rect
+        rect = self.rect.copy()
+
+        hover = self.animation
+
+        if self.pressed:
+            rect.y += 2
 
         if not self.enabled:
-            background = (20, 29, 44)
-            text_color = (94, 111, 135)
-            border_color = (39, 54, 75)
+
+            background = (28, 24, 23)
+            border = (67, 57, 55)
+            text_color = (105, 97, 94)
+            accent = (75, 24, 24)
 
         else:
 
             background = (
-                int(19 + self.animation * 15),
-                int(34 + self.animation * 20),
-                int(55 + self.animation * 30)
+                int(DARK[0] + hover * 18),
+                int(DARK[1] + hover * 5),
+                int(DARK[2] + hover * 5)
             )
 
-            text_color = (
-                155 + int(self.animation * 79),
-                190 + int(self.animation * 46),
-                215 + int(self.animation * 40)
+            border = (
+                int(CRIMSON[0] + hover * 101),
+                int(CRIMSON[1] - hover * 2),
+                int(CRIMSON[2] - hover * 2)
             )
 
-            border_color = (
-                42 + int(self.animation * 12),
-                86 + int(self.animation * 130),
-                119 + int(self.animation * 136)
-            )
+            text_color = WHITE
+            accent = RED if hover > 0.05 else CRIMSON
 
-        # Glow
-        if self.animation > 0.02:
+        # Hover glow
+        if self.enabled and hover > 0.02:
 
-            glow = pygame.Surface(
-                (rect.width + 20, rect.height + 20),
+            glow_surface = pygame.Surface(
+                (rect.width + 24, rect.height + 24),
                 pygame.SRCALPHA
             )
 
             pygame.draw.rect(
-                glow,
-                (40, 180, 245, int(self.animation * 35)),
-                glow.get_rect(),
-                border_radius=13
+                glow_surface,
+                (223, 6, 6, int(hover * 25)),
+                glow_surface.get_rect(),
+                border_radius=12
             )
 
             screen.blit(
-                glow,
-                (rect.x - 10, rect.y - 10)
+                glow_surface,
+                (rect.x - 12, rect.y - 12)
             )
 
-        # Button body
+        # Main body
         pygame.draw.rect(
             screen,
             background,
             rect,
-            border_radius=9
+            border_radius=7
         )
 
+        # Border
         pygame.draw.rect(
             screen,
-            border_color,
+            border,
             rect,
             width=1,
-            border_radius=9
+            border_radius=7
         )
 
-        # Left accent
-        accent_height = 23 + int(self.animation * 13)
+        # Left red accent
+        accent_height = int(
+            rect.height * (0.42 + hover * 0.30)
+        )
 
         accent_rect = pygame.Rect(
-            rect.x + 2,
+            rect.x + 3,
             rect.centery - accent_height // 2,
             3,
             accent_height
@@ -135,12 +183,22 @@ class Button:
 
         pygame.draw.rect(
             screen,
-            border_color,
+            accent,
             accent_rect,
-            border_radius=3
+            border_radius=2
         )
 
-        # Text
+        # Small right-side indicator
+        indicator_color = accent
+
+        pygame.draw.circle(
+            screen,
+            indicator_color,
+            (rect.right - 16, rect.centery),
+            3
+        )
+
+        # Button text
         text_surface = self.font.render(
             self.text,
             True,
@@ -148,7 +206,13 @@ class Button:
         )
 
         text_rect = text_surface.get_rect(
-            center=rect.center
+            center=(
+                rect.centerx,
+                rect.centery
+            )
         )
 
-        screen.blit(text_surface, text_rect)
+        screen.blit(
+            text_surface,
+            text_rect
+        )

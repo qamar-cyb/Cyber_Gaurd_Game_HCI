@@ -4,36 +4,73 @@
 import pygame
 
 from core.base_scene import BaseScene
-
 from ui.buttons import Button
 
 from ui.theme import (
     draw_background,
     draw_text,
-    draw_panel
+    draw_panel,
+    draw_section_label,
+    CYAN,
+    WHITE,
+    MUTED
 )
-
-from settings import COLORS
 
 
 class HowToPlayScene(BaseScene):
 
     def __init__(self, game):
-
         super().__init__(game)
 
         self.elapsed_time = 0
 
+        self.controls = [
+            ("A / LEFT ARROW", "MOVE LEFT"),
+            ("D / RIGHT ARROW", "MOVE RIGHT"),
+            ("SPACE", "JUMP"),
+            ("E", "INTERACT WITH OBJECTS"),
+            ("F", "EXAMINE OBJECTS"),
+            ("H", "REQUEST A HINT"),
+            ("I", "OPEN INVENTORY"),
+            ("ESC", "PAUSE GAME"),
+        ]
+
         self.back_button = Button(
             "BACK TO MENU",
-            (0, 0, 250, 55),
+            (0, 0, 250, 48),
             self.back
         )
 
+        self.layout()
+
+    def layout(self):
+
+        width, height = self.screen.get_size()
+
+        panel_width = min(1000, int(width * 0.82))
+        panel_height = min(570, int(height * 0.84))
+
+        panel_width = min(panel_width, width - 40)
+        panel_height = min(panel_height, height - 40)
+
+        self.panel = pygame.Rect(
+            (width - panel_width) // 2,
+            (height - panel_height) // 2,
+            panel_width,
+            panel_height
+        )
+
+        self.back_button.rect = pygame.Rect(
+            self.panel.centerx - 125,
+            self.panel.bottom - 66,
+            250,
+            48
+        )
+
+        self.screen_size = (width, height)
+
     def back(self):
-
         from scenes.main_menu import MainMenuScene
-
         self.game.change_scene(MainMenuScene)
 
     def handle_event(self, event):
@@ -41,7 +78,6 @@ class HowToPlayScene(BaseScene):
         self.back_button.handle_event(event)
 
         if event.type == pygame.KEYDOWN:
-
             if event.key == pygame.K_ESCAPE:
                 self.back()
 
@@ -49,70 +85,117 @@ class HowToPlayScene(BaseScene):
 
         self.elapsed_time += dt
 
+        if self.screen.get_size() != self.screen_size:
+            self.layout()
+
+        self.back_button.update(dt)
+
     def draw(self, screen):
+
+        self.screen = screen
+        self.screen_size = screen.get_size()
+
+        self.layout()
 
         width, height = screen.get_size()
 
         draw_background(screen, self.elapsed_time)
 
-        panel = pygame.Rect(
-            width * 0.12,
-            height * 0.10,
-            width * 0.76,
-            height * 0.80
+        draw_panel(
+            screen,
+            self.panel,
+            color=(14, 25, 43),
+            border_color=(39, 75, 105)
         )
 
-        draw_panel(screen, panel)
+        draw_section_label(
+            screen,
+            "PLAYER GUIDE / CONTROLS",
+            (self.panel.x + 42, self.panel.y + 35)
+        )
 
         draw_text(
             screen,
             "HOW TO PLAY",
-            40,
-            COLORS["cyan"],
-            (width / 2, height * 0.20),
+            38,
+            CYAN,
+            (self.panel.centerx, self.panel.y + 88),
             bold=True
         )
 
-        controls = [
-            ("A / LEFT ARROW", "Move Left"),
-            ("D / RIGHT ARROW", "Move Right"),
-            ("SPACE", "Jump"),
-            ("E", "Interact with Objects"),
-            ("F", "Examine Objects"),
-            ("H", "Request a Hint"),
-            ("I", "Open Inventory"),
-            ("ESC", "Pause Game"),
-        ]
+        draw_text(
+            screen,
+            "MASTER THE CONTROLS BEFORE ENTERING CYBERNET",
+            12,
+            MUTED,
+            (self.panel.centerx, self.panel.y + 125)
+        )
 
-        start_y = height * 0.32
+        # Column headings
+        header_y = self.panel.y + 170
 
-        for index, (key, action) in enumerate(controls):
+        draw_text(
+            screen,
+            "KEYBOARD INPUT",
+            12,
+            CYAN,
+            (self.panel.x + 240, header_y),
+            bold=True
+        )
 
-            y = start_y + index * 39
+        draw_text(
+            screen,
+            "ACTION",
+            12,
+            CYAN,
+            (self.panel.x + 650, header_y),
+            bold=True
+        )
+
+        # Control rows
+        row_start = self.panel.y + 195
+        row_height = 37
+
+        for index, (key, action) in enumerate(self.controls):
+
+            row_y = row_start + index * row_height
+
+            row_rect = pygame.Rect(
+                self.panel.x + 55,
+                row_y,
+                self.panel.width - 110,
+                32
+            )
+
+            row_color = (
+                (20, 39, 58)
+                if index % 2 == 0
+                else (16, 31, 49)
+            )
+
+            pygame.draw.rect(
+                screen,
+                row_color,
+                row_rect,
+                border_radius=6
+            )
 
             draw_text(
                 screen,
                 key,
-                18,
-                COLORS["cyan"],
-                (width * 0.34, y),
+                13,
+                CYAN,
+                (self.panel.x + 240, row_rect.centery),
                 bold=True
             )
 
             draw_text(
                 screen,
                 action,
-                18,
-                COLORS["white"],
-                (width * 0.62, y),
+                13,
+                WHITE,
+                (self.panel.x + 650, row_rect.centery),
                 bold=True
             )
-
-        self.back_button.rect = pygame.Rect(
-            width / 2 - 125,
-            height * 0.82,
-            250,
-            55
-        )
 
         self.back_button.draw(screen)

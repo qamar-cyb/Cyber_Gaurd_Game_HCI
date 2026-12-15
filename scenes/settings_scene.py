@@ -4,48 +4,82 @@
 import pygame
 
 from core.base_scene import BaseScene
-
 from ui.buttons import Button
 
 from ui.theme import (
     draw_background,
     draw_text,
-    draw_panel
+    draw_panel,
+    draw_section_label,
+    CYAN,
+    WHITE,
+    MUTED
 )
-
-from settings import COLORS
 
 
 class SettingsScene(BaseScene):
 
     def __init__(self, game):
-
         super().__init__(game)
 
         self.elapsed_time = 0
 
         self.fullscreen_button = Button(
             "TOGGLE FULLSCREEN",
-            (0, 0, 350, 60),
+            (0, 0, 330, 54),
             self.toggle_fullscreen
         )
 
         self.back_button = Button(
-            "BACK",
-            (0, 0, 250, 55),
+            "BACK TO MENU",
+            (0, 0, 240, 48),
             self.back
         )
 
+        self.layout()
+
+    def layout(self):
+
+        width, height = self.screen.get_size()
+
+        panel_width = min(850, int(width * 0.76))
+        panel_height = min(500, int(height * 0.78))
+
+        panel_width = min(panel_width, width - 40)
+        panel_height = min(panel_height, height - 40)
+
+        self.panel = pygame.Rect(
+            (width - panel_width) // 2,
+            (height - panel_height) // 2,
+            panel_width,
+            panel_height
+        )
+
+        center_x = self.panel.centerx
+
+        self.fullscreen_button.rect = pygame.Rect(
+            center_x - 165,
+            self.panel.y + 250,
+            330,
+            54
+        )
+
+        self.back_button.rect = pygame.Rect(
+            center_x - 120,
+            self.panel.bottom - 65,
+            240,
+            48
+        )
+
+        self.screen_size = (width, height)
+
     def toggle_fullscreen(self):
-
         self.game.toggle_fullscreen()
-
         self.screen = self.game.screen
+        self.layout()
 
     def back(self):
-
         from scenes.main_menu import MainMenuScene
-
         self.game.change_scene(MainMenuScene)
 
     def handle_event(self, event):
@@ -54,7 +88,6 @@ class SettingsScene(BaseScene):
         self.back_button.handle_event(event)
 
         if event.type == pygame.KEYDOWN:
-
             if event.key == pygame.K_ESCAPE:
                 self.back()
 
@@ -62,56 +95,108 @@ class SettingsScene(BaseScene):
 
         self.elapsed_time += dt
 
+        if self.screen.get_size() != self.screen_size:
+            self.layout()
+
+        self.fullscreen_button.update(dt)
+        self.back_button.update(dt)
+
     def draw(self, screen):
+
+        self.screen = screen
+        self.screen_size = screen.get_size()
+
+        self.layout()
 
         width, height = screen.get_size()
 
         draw_background(screen, self.elapsed_time)
 
-        panel = pygame.Rect(
-            width * 0.20,
-            height * 0.16,
-            width * 0.60,
-            height * 0.68
+        draw_panel(
+            screen,
+            self.panel,
+            color=(14, 25, 43),
+            border_color=(39, 75, 105)
         )
 
-        draw_panel(screen, panel)
+        draw_section_label(
+            screen,
+            "SYSTEM CONFIGURATION",
+            (self.panel.x + 40, self.panel.y + 38)
+        )
 
         draw_text(
             screen,
             "SETTINGS",
-            42,
-            COLORS["cyan"],
-            (width / 2, height * 0.28),
+            40,
+            CYAN,
+            (self.panel.centerx, self.panel.y + 95),
             bold=True
         )
 
-        status = (
-            "ENABLED"
-            if self.game.fullscreen
-            else "DISABLED"
+        # Display settings card
+        card = pygame.Rect(
+            self.panel.x + 45,
+            self.panel.y + 145,
+            self.panel.width - 90,
+            85
+        )
+
+        draw_panel(
+            screen,
+            card,
+            color=(20, 37, 57),
+            border_color=(43, 76, 105)
         )
 
         draw_text(
             screen,
-            f"Fullscreen: {status}",
-            21,
-            COLORS["white"],
-            (width / 2, height * 0.43)
+            "DISPLAY MODE",
+            17,
+            WHITE,
+            (card.x + 25, card.centery - 13),
+            center=False,
+            bold=True
         )
 
-        self.fullscreen_button.rect = pygame.Rect(
-            width / 2 - 175,
-            height * 0.52,
-            350,
-            60
+        draw_text(
+            screen,
+            "Change between windowed and fullscreen mode",
+            13,
+            MUTED,
+            (card.x + 25, card.centery + 13),
+            center=False
         )
 
-        self.back_button.rect = pygame.Rect(
-            width / 2 - 125,
-            height * 0.70,
-            250,
-            55
+        status = (
+            "FULLSCREEN ON"
+            if self.game.fullscreen
+            else "WINDOWED MODE"
+        )
+
+        status_color = CYAN if self.game.fullscreen else MUTED
+
+        status_rect = pygame.Rect(
+            card.right - 180,
+            card.centery - 17,
+            150,
+            34
+        )
+
+        draw_panel(
+            screen,
+            status_rect,
+            color=(18, 48, 66),
+            border_color=(38, 105, 135)
+        )
+
+        draw_text(
+            screen,
+            status,
+            11,
+            status_color,
+            status_rect.center,
+            bold=True
         )
 
         self.fullscreen_button.draw(screen)

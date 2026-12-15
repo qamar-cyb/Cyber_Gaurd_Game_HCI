@@ -1,56 +1,194 @@
 
-# settings.py
-
 import os
 
-# Project information
+# =========================================================
+# CYBERGUARD - GAME INFORMATION
+# =========================================================
+
 GAME_TITLE = "CYBERGUARD: ESCAPE THE DIGITAL WORLD"
 GAME_VERSION = "1.0.0"
 
-# Display settings
-WINDOW_WIDTH = 1280
-WINDOW_HEIGHT = 720
+# =========================================================
+# DISPLAY SETTINGS
+# =========================================================
 
-MIN_WIDTH = 960
-MIN_HEIGHT = 540
+WINDOW_WIDTH = 1366
+WINDOW_HEIGHT = 768
+
+MIN_WIDTH = 1024
+MIN_HEIGHT = 576
 
 FPS = 60
+
 FULLSCREEN = False
 RESIZABLE = True
 
-# Game colors
+# =========================================================
+# OFFICIAL BRAND COLOR PALETTE
+# =========================================================
+
 COLORS = {
-    "background": (12, 18, 32),
-    "panel": (22, 34, 54),
-    "panel_light": (30, 46, 70),
-    "cyan": (54, 214, 245),
-    "blue": (54, 120, 255),
-    "purple": (153, 92, 255),
-    "green": (66, 230, 164),
-    "orange": (255, 170, 69),
-    "red": (255, 93, 112),
-    "white": (234, 242, 255),
-    "muted": (145, 163, 190),
-    "border": (48, 72, 105),
+    "white": (238, 238, 238),          # #EEEEEE
+    "graphite": (77, 72, 71),          # #4D4847
+    "red": (223, 6, 6),                # #DF0606
+    "crimson": (122, 8, 9),            # #7A0809
+    "background": (22, 4, 4),          # #160404
+
+    # UI shades derived from official palette
+    "panel": (77, 72, 71),
+    "panel_light": (91, 84, 82),
+    "muted": (175, 168, 166),
+    "border": (122, 8, 9),
+    "black": (12, 2, 2),
 }
 
-# Player settings
+# =========================================================
+# TYPOGRAPHY
+# =========================================================
+
+FONT_FILES = {
+    "heading": "orbitron-bold.otf",
+    "heading_medium": "orbitron-medium.otf",
+    "body": "Rajdhani-Medium.ttf",
+    "body_regular": "Rajdhani-Regular.ttf",
+    "body_bold": "Rajdhani-Bold.ttf",
+}
+
+# =========================================================
+# PLAYER SETTINGS
+# =========================================================
+
 PLAYER_SPEED = 300
-PLAYER_JUMP_SPEED = 650
+PLAYER_JUMP_SPEED = 800
 GRAVITY = 1800
 
-# Game settings
+PLAYER_START_X = 120
+PLAYER_START_Y = 500
+
+PLAYER_WIDTH = 54
+PLAYER_HEIGHT = 100
+
+# =========================================================
+# GAMEPLAY SETTINGS
+# =========================================================
+
 DEFAULT_DIFFICULTY = "Normal"
 DEFAULT_LIVES = 3
 
-# Paths
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MAX_HEALTH = 5
 
-ASSETS_DIR = os.path.join(BASE_DIR, "assets")
-AUDIO_DIR = os.path.join(BASE_DIR, "audio")
-DATA_DIR = os.path.join(BASE_DIR, "data")
+INTERACTION_DISTANCE = 90
 
-SAVE_FILE = os.path.join(DATA_DIR, "save.json")
+# =========================================================
+# LEVEL SETTINGS
+# =========================================================
 
-# Ensure data directory exists
-os.makedirs(DATA_DIR, exist_ok=True)
+TOTAL_LEVELS = 5
+
+LEVEL_NAMES = [
+    "Encrypted District",
+    "Password Vault",
+    "Phishing Trap",
+    "Final Access Protocol",
+    "Network Breach",
+]
+
+# =========================================================
+# PROJECT PATHS
+# =========================================================
+
+BASE_DIR = os.path.dirname(
+    os.path.abspath(__file__)
+)
+
+ASSETS_DIR = os.path.join(
+    BASE_DIR,
+    "assets"
+)
+
+BACKGROUNDS_DIR = os.path.join(
+    ASSETS_DIR,
+    "backgrounds"
+)
+
+CHARACTERS_DIR = os.path.join(
+    ASSETS_DIR,
+    "characters"
+)
+
+ENVIRONMENTS_DIR = os.path.join(
+    ASSETS_DIR,
+    "environments"
+)
+
+EFFECTS_DIR = os.path.join(
+    ASSETS_DIR,
+    "effects"
+)
+
+FONTS_DIR = os.path.join(
+    ASSETS_DIR,
+    "fonts"
+)
+
+ICONS_DIR = os.path.join(
+    ASSETS_DIR,
+    "icons"
+)
+
+OBJECTS_DIR = os.path.join(
+    ASSETS_DIR,
+    "objects"
+)
+
+AUDIO_DIR = os.path.join(
+    BASE_DIR,
+    "audio"
+)
+
+DATA_DIR = os.path.join(
+    BASE_DIR,
+    "data"
+)
+
+SAVE_FILE = os.path.join(
+    DATA_DIR,
+    "save.json"
+)
+
+# =========================================================
+# EXISTING BRAND ASSETS
+# =========================================================
+
+MAIN_MENU_BACKGROUND = os.path.join(
+    ENVIRONMENTS_DIR,
+    "main menu.webp"
+)
+
+GAME_LOGO = os.path.join(
+    ICONS_DIR,
+    "logo.webp"
+)
+
+# =========================================================
+# DIRECTORY VALIDATION
+# =========================================================
+
+REQUIRED_DIRECTORIES = [
+    ASSETS_DIR,
+    BACKGROUNDS_DIR,
+    CHARACTERS_DIR,
+    ENVIRONMENTS_DIR,
+    EFFECTS_DIR,
+    FONTS_DIR,
+    ICONS_DIR,
+    OBJECTS_DIR,
+    AUDIO_DIR,
+    DATA_DIR,
+]
+
+for directory in REQUIRED_DIRECTORIES:
+    os.makedirs(
+        directory,
+        exist_ok=True
+    )
